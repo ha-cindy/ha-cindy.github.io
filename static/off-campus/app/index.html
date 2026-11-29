@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Off Campus App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: presenter stage. Step rail on the left, a realistic iPhone in the middle, the caption for the current step beside it. The phone screen stays iOS light so it reads as a real device. */
+:root{
+  --bg:#EFEFEF; --panel:#FFFFFF; --ink:#111111; --muted:#5E5E62; --line:#D6D6D8; --red:#CC0033; --pink:#FF6B87;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ios:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  /* phone screen, fixed light */
+  --s-bg:#FFFFFF; --s-ink:#111111; --s-muted:#8A8A8E; --s-line:#E3E3E6; --s-gray:#E9E9EB; --s-soft:#F4F4F6; --blue:#0A7CFF;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#141415; --panel:#1F1F21; --ink:#F2F2F2; --muted:#A3A3A8; --line:#333336; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#141415; --panel:#1F1F21; --ink:#F2F2F2; --muted:#A3A3A8; --line:#333336; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+
+.stagewrap{min-height:calc(100% - 90px);display:grid;grid-template-columns:260px auto 300px;gap:48px;justify-content:center;align-items:center;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:1060px){.stagewrap{grid-template-columns:auto;gap:24px}.rail{order:3}.cap{order:2}}
+
+/* rail */
+.rail{display:flex;flex-direction:column;gap:6px}
+#steps{display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:14px}
+.brand i{width:26px;height:16px;background:var(--red);border-radius:3px;position:relative}
+.brand i::after{content:"";position:absolute;right:7px;top:0;bottom:0;border-left:2px dotted #fff}
+#steps button{all:unset;cursor:pointer;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--muted);transition:background .15s,color .15s}
+#steps button:hover{background:color-mix(in srgb,var(--red) 8%,transparent);color:var(--ink)}
+#steps button b{font:700 11px var(--mono);display:grid;place-items:center;height:24px;border-radius:4px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+#steps button.on{color:var(--ink);background:var(--panel)}
+#steps button.on b{background:var(--red);color:#fff;box-shadow:none}
+#steps button:focus-visible{outline:2px solid var(--red)}
+.controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ctl{cursor:pointer;border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:8px 12px;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ctl.primary{background:var(--red);border-color:var(--red);color:#fff}
+.ctl[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hint{margin-top:10px;color:var(--muted);font-size:12px}
+@media (max-width:1060px){.rail{align-items:center}#steps{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}.rail .brand,.rail .hint{display:none}#steps button{grid-template-columns:24px;padding:4px}#steps button span{display:none}.controls{width:100%;justify-content:center}}
+
+/* caption */
+.cap{max-width:300px}
+.cap .gate{display:inline-block;background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:3px;margin-bottom:14px}
+.cap h2{font-size:34px;line-height:1.02;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.cap p{margin:0;color:var(--muted);line-height:1.5;font-size:16px}
+.cap .ai{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px;line-height:1.45}
+.cap .ai b{color:var(--red);font-family:var(--mono);font-size:11px;letter-spacing:.08em;margin-right:6px}
+.cap .swap{animation:capIn .4s ease}
+@keyframes capIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:1060px){.cap{text-align:center;max-width:420px}.cap h2{font-size:26px}}
+
+/* ---------------- phone ---------------- */
+.phone{position:relative;width:340px;border-radius:58px;padding:11px;
+  background:linear-gradient(145deg,#4a4a4e 0%,#1d1d1f 22%,#2b2b2e 55%,#3c3c40 78%,#151517 100%);
+  box-shadow:inset 0 0 0 1.5px #5c5c60,inset 0 0 0 4px #0a0a0a,0 40px 70px -30px rgba(0,0,0,.55)}
+.phone .side{position:absolute;width:4px;background:linear-gradient(90deg,#2a2a2d,#4a4a4e);border-radius:2px}
+.s1{left:-3px;top:126px;height:30px}.s2{left:-3px;top:178px;height:58px}.s3{left:-3px;top:248px;height:58px}.s4{right:-3px;top:200px;height:92px}
+.screen{position:relative;height:690px;border-radius:48px;overflow:hidden;background:var(--s-bg);color:var(--s-ink);font-family:var(--ios);font-size:15px;letter-spacing:-.01em}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:31px;background:#000;border-radius:20px;z-index:50;transition:width .4s cubic-bezier(.3,1.4,.5,1),height .4s}
+.island.wide{width:200px;height:36px}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 38px;font-weight:600;font-size:15.5px;z-index:40;pointer-events:none}
+.status.light{color:#fff}
+.status .icons{display:flex;gap:6px;align-items:center}
+.status svg{display:block;fill:currentColor}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:128px;height:5px;border-radius:3px;background:#111;z-index:40;pointer-events:none}
+.homebar.light{background:#fff}
+
+.view{position:absolute;inset:0;padding-top:50px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .35s ease,transform .35s ease,visibility 0s .35s;background:var(--s-bg)}
+.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease}
+
+/* iMessage chrome */
+.ihead{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:0 12px 8px;border-bottom:.5px solid var(--s-line);background:rgba(250,250,252,.96)}
+.ihead .back{color:var(--blue);display:flex;align-items:center;gap:3px;font-size:16px}
+.ihead .mid{text-align:center}
+.ihead .vid{justify-self:end;color:var(--blue)}
+.avs{display:flex;justify-content:center;margin-bottom:3px}
+.avs i{width:32px;height:32px;border-radius:50%;border:2px solid #fff;margin-left:-11px;display:grid;place-items:center;font:600 12px var(--ios);color:#fff;font-style:normal}
+.avs i:first-child{margin-left:0}
+.ihead .name{font-size:11.5px;font-weight:500}
+.ihead .name span{color:var(--s-muted)}
+.thread{flex:1;overflow:hidden;padding:8px 14px 4px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:15px;line-height:1.28}
+.ts{text-align:center;font-size:11px;color:var(--s-muted);margin:2px 0 6px}
+.ts b{font-weight:600}
+.who{font-size:11px;color:var(--s-muted);margin:6px 0 0 46px}
+.them{display:flex;align-items:flex-end;gap:10px}
+.av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 11px var(--ios);color:#fff}
+.b{position:relative;max-width:76%;padding:7px 12px;border-radius:18px;background:var(--s-gray);align-self:flex-start}
+.them .b{max-width:80%}
+.b.me{background:var(--blue);color:#fff;align-self:flex-end;margin-top:6px}
+.b.tail::before{content:"";position:absolute;bottom:0;left:-7px;height:18px;width:20px;background:var(--s-gray);border-bottom-right-radius:16px}
+.b.tail::after{content:"";position:absolute;bottom:0;left:-10px;width:10px;height:18px;background:var(--s-bg);border-bottom-right-radius:10px}
+.b.me.tail::before{left:auto;right:-7px;background:var(--blue);border-bottom-right-radius:0;border-bottom-left-radius:16px}
+.b.me.tail::after{left:auto;right:-10px;border-bottom-right-radius:0;border-bottom-left-radius:10px}
+.delivered{align-self:flex-end;font-size:11px;color:var(--s-muted);margin:1px 4px 0 0}
+.pop{animation:pop .35s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:4px;padding:11px 13px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9A9AA0;animation:dots 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dots{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.compose{display:flex;gap:8px;align-items:center;padding:6px 12px}
+.compose .plus{width:32px;height:32px;border-radius:50%;background:var(--s-gray);display:grid;place-items:center;color:var(--s-muted);font-size:22px;flex:none}
+.compose .field{flex:1;border:1px solid var(--s-line);border-radius:18px;padding:7px 10px 7px 13px;color:var(--s-muted);display:flex;justify-content:space-between;align-items:center}
+.apps{display:flex;gap:16px;justify-content:center;padding:8px 0 26px;border-top:.5px solid var(--s-line);background:#F7F7F9}
+.apps .app{width:34px;height:34px;border-radius:9px;background:#DCDCE0;display:block;border:0;padding:0}
+.apps .app.oc{background:var(--red);position:relative;cursor:pointer}
+.apps .app.oc::after{content:"";position:absolute;inset:11px 7px;border-radius:2px;background:#fff}
+.apps .app.oc::before{content:"";position:absolute;inset:-5px;border-radius:13px;border:2px solid var(--red);animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+
+/* Off Campus card inside chat */
+.occard{align-self:flex-end;width:78%;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 .5px var(--s-line);margin-top:4px;cursor:pointer;transition:transform .15s;font-family:var(--display);text-align:left;border:0;padding:0}
+.occard:hover{transform:scale(1.02)}
+.occard .top{background:var(--red);color:#fff;display:flex;justify-content:space-between;padding:7px 11px;font:700 10px var(--mono);letter-spacing:.08em}
+.occard .bd{padding:10px 11px 8px}
+.occard h4{margin:0 0 2px;font-size:15px;letter-spacing:-.01em}
+.occard .sub{font-size:12.5px;color:var(--s-muted)}
+.dots5{display:flex;gap:5px;margin-top:8px}
+.dots5 i{width:22px;height:5px;border-radius:3px;background:var(--s-line);transition:background .3s}
+.dots5 i.on{background:var(--red)}
+.occard .capt{background:var(--s-gray);padding:7px 11px 8px;font-family:var(--ios);font-size:12.5px;line-height:1.25;color:var(--s-ink)}
+.occard .capt b{display:block;font-weight:600}
+.occard .capt span{color:var(--s-muted);font-size:11.5px}
+
+/* app sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:10}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:#fff;border-radius:16px 16px 0 0;z-index:11;display:flex;flex-direction:column;animation:sheetUp .45s cubic-bezier(.2,.9,.3,1) both;font-family:var(--display);box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.grab{width:38px;height:5px;border-radius:3px;background:#D0D0D4;margin:7px auto 4px}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 10px}
+.shead .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.shead .logo i{width:22px;height:14px;background:var(--red);border-radius:3px;position:relative}
+.shead .logo i::after{content:"";position:absolute;right:6px;top:0;bottom:0;border-left:2px dotted #fff}
+.shead .x{width:28px;height:28px;border-radius:50%;background:var(--s-soft);display:grid;place-items:center;color:var(--s-muted);font-size:14px}
+.sbody{flex:1;overflow:hidden;padding:4px 18px 0;display:flex;flex-direction:column;gap:12px}
+.sbody h3{margin:0;font-size:24px;letter-spacing:-.02em;line-height:1.05}
+.sbody .lead{font-size:13.5px;color:var(--s-muted);margin:-4px 0 0;line-height:1.4;font-family:var(--ios)}
+.aichip{display:inline-flex;align-items:center;gap:6px;background:#111;color:#fff;border-radius:999px;padding:4px 10px 4px 6px;font:700 10px var(--mono);letter-spacing:.08em;align-self:flex-start}
+.aichip i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--red),var(--pink),var(--red))}
+.found{background:var(--s-soft);border-radius:14px;overflow:hidden}
+.found div{display:grid;grid-template-columns:70px 1fr 18px;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #fff;font-size:14px}
+.found div:first-child{border-top:0}
+.found .k{font:700 10px var(--mono);letter-spacing:.08em;color:var(--s-muted);text-transform:uppercase}
+.found .q{font-size:11px;color:var(--s-muted);font-family:var(--ios)}
+.check{width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.lbl{font:700 10px var(--mono);letter-spacing:.1em;color:var(--s-muted);margin-bottom:-4px}
+.chips{display:grid;gap:8px}
+.chip{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--s-line);border-radius:12px;padding:11px 13px;font-size:14px}
+.chip small{display:block;color:var(--s-muted);font-size:12px;font-family:var(--ios)}
+.chip .tag{font:700 9px var(--mono);letter-spacing:.08em;background:var(--red);color:#fff;padding:3px 6px;border-radius:3px}
+.chip.sel{border-color:var(--red);background:#FFF5F7}
+.cta{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin:auto 18px 30px;background:var(--red);color:#fff;border-radius:14px;padding:15px;font:700 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;position:relative;overflow:hidden;transition:transform .12s}
+.cta:active{transform:scale(.97)}
+.cta::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.cta.dark{background:#111}
+
+/* budget */
+.lockcard{display:flex;gap:10px;align-items:flex-start;background:var(--s-soft);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--s-muted);font-family:var(--ios);line-height:1.35}
+.lockcard svg{flex:none;margin-top:1px}
+.amt{text-align:center;font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.amt small{font-size:15px;color:var(--s-muted);font-weight:500;letter-spacing:0;display:block;margin-top:6px;font-family:var(--ios)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--s-line) var(--p,50%));outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.08);cursor:grab}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ticks{display:flex;justify-content:space-between;font:700 10px var(--mono);color:var(--s-muted)}
+.crew{display:flex;justify-content:space-between;align-items:center;background:var(--s-soft);border-radius:12px;padding:10px 12px;font-size:13px;font-family:var(--ios)}
+.crew .avs i{width:26px;height:26px;font-size:10px;margin-left:-8px;position:relative}
+.crew .avs i.ok::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#34C759;border:2px solid #fff}
+
+/* loading */
+.thinking{position:absolute;inset:96px 0 0;background:#fff;border-radius:16px 16px 0 0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:var(--display);text-align:center;padding:0 30px}
+.orb{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,var(--red),var(--pink),#fff,var(--red));animation:spin 1.1s linear infinite;position:relative}
+.orb::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thinking p{margin:0;font-size:15px}
+.thinking .mono{color:var(--s-muted)}
+
+/* vote */
+.opts{display:grid;gap:10px}
+.lodge{all:unset;cursor:pointer;display:grid;grid-template-columns:78px 1fr;gap:12px;border-radius:14px;padding:8px;border:1.5px solid var(--s-line);position:relative;transition:border-color .2s,background .2s}
+.lodge:hover{border-color:#bbb}
+.lodge.voted{border-color:var(--red);background:#FFF5F7}
+.thumb{height:78px;border-radius:10px;position:relative;overflow:hidden}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.lodge h5{margin:2px 0 2px;font-size:15px;letter-spacing:-.01em}
+.lodge .meta{font-size:12px;color:var(--s-muted);font-family:var(--ios)}
+.lodge .price{font-weight:700;font-size:14px;margin-top:4px}
+.lodge .price small{font-weight:400;color:var(--s-muted);font-size:11px;font-family:var(--ios)}
+.lodge .sp{position:absolute;top:12px;left:12px;font:700 8.5px var(--mono);letter-spacing:.08em;background:#111;color:#fff;padding:3px 5px;border-radius:3px}
+.lodge .perk{display:inline-block;margin-top:4px;font:700 9px var(--mono);letter-spacing:.06em;color:var(--red)}
+.vbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;height:0;overflow:hidden;transition:height .3s}
+.voting .vbar{height:16px}
+.vbar span{flex:1;height:6px;border-radius:3px;background:var(--s-line);overflow:hidden}
+.vbar span i{display:block;height:100%;width:0;background:var(--red);transition:width .6s cubic-bezier(.3,1,.4,1)}
+.vbar b{font:700 11px var(--mono);width:28px;text-align:right}
+
+/* pay */
+.receipt{background:var(--s-soft);border-radius:14px;padding:4px 14px;font-family:var(--ios)}
+.receipt div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px dashed #D6D6DA;font-size:14px}
+.receipt div:first-child{border-top:0}
+.receipt small{color:var(--s-muted);font-size:11.5px;display:block}
+.receipt .tot{font-weight:700;font-size:16px;border-top:1.5px solid #111}
+.receipt .free{color:var(--red);font-weight:600}
+.receipt s{color:var(--s-muted)}
+.paybtn{all:unset;cursor:pointer;margin:auto 18px 30px;background:#000;color:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 17px var(--ios);transition:transform .12s}
+.paybtn:active{transform:scale(.97)}
+.faceid{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.35);animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.faceid .box{width:150px;height:150px;border-radius:30px;background:rgba(250,250,250,.96);display:grid;place-items:center;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.faceid svg{width:64px;height:64px}
+.faceid .scan{stroke-dasharray:240;stroke-dashoffset:240;animation:draw .9s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.status-list{display:grid;gap:6px;font-family:var(--ios);font-size:13.5px}
+.status-list div{display:flex;align-items:center;gap:10px;background:var(--s-soft);border-radius:10px;padding:5px 10px}
+.status-list .av{width:26px;height:26px;font-size:10px}
+.status-list em{font-style:normal;margin-left:auto;font:700 10px var(--mono);letter-spacing:.06em;color:var(--s-muted)}
+.status-list em.ok{color:#1E9E4A}
+.booked-stamp{position:absolute;left:50%;top:44%;z-index:25;border:5px solid var(--red);color:var(--red);padding:10px 22px;border-radius:10px;font:700 38px var(--mono);letter-spacing:.12em;background:rgba(255,255,255,.9);animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+
+/* trip home (native app) */
+.app{background:#EFEFEF;font-family:var(--display)}
+.apphead{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 10px}
+.apphead .logo{display:flex;align-items:center;gap:8px;font-weight:700}
+.apphead .logo i{width:22px;height:14px;background:var(--red);border-radius:3px;position:relative}
+.apphead .logo i::after{content:"";position:absolute;right:6px;top:0;bottom:0;border-left:2px dotted #fff}
+.bell{all:unset;cursor:pointer;position:relative;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.bell b{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font:700 10px var(--ios);display:grid;place-items:center;animation:bump 1.4s ease infinite}
+@keyframes bump{0%,70%,100%{transform:none}80%{transform:scale(1.25)}}
+.pass{margin:0 16px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 14px 30px -16px rgba(0,0,0,.35);position:relative}
+.pass .edge{height:9px;background:var(--red)}
+.pass .row1{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px 6px}
+.pass .city{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.pass .city small{display:block;font:700 9.5px var(--mono);letter-spacing:.1em;color:#8A8A8E;margin-bottom:4px}
+.pass .route{flex:1;margin:0 10px 12px;border-top:2px dotted #B5B5BA;position:relative}
+.pass .route::after{content:"";position:absolute;right:-2px;top:-7px;border-left:12px solid var(--red);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.pass .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 16px 12px}
+.pass .grid4 span{display:block;font:700 9px var(--mono);letter-spacing:.08em;color:#8A8A8E}
+.pass .grid4 b{font-size:13px;white-space:nowrap}
+.pass .tear{border-top:2px dashed #DADADE;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 12px;gap:12px}
+.barc{flex:1;height:30px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 9px,#111 9px 12px,transparent 12px 13px);position:relative;overflow:hidden}
+.barc::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#FF1F4B;box-shadow:0 0 6px 2px rgba(255,31,75,.5);animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%{left:0;opacity:0}15%,85%{opacity:.85}100%{left:calc(100% - 3px);opacity:0}}
+.pass .tear .mono{font-size:10px;color:#8A8A8E}
+.upnext{margin:16px 16px 0;display:grid;gap:8px}
+.upnext .lbl{margin:0 0 2px}
+.item{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;transition:transform .15s}
+.item:hover{transform:translateX(3px)}
+.item .t{font:700 11px var(--mono);color:var(--red);line-height:1.2}
+.item b{font-size:14px;display:block}
+.item small{color:#8A8A8E;font-size:12px;font-family:var(--ios)}
+.tabbar{margin-top:auto;display:flex;justify-content:space-around;padding:8px 0 26px;background:rgba(255,255,255,.95);border-top:.5px solid var(--s-line);font:600 10px var(--ios);color:#8A8A8E}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar div.on{color:var(--red)}
+.tabbar i{width:22px;height:22px;border-radius:6px;background:currentColor;opacity:.85;display:block}
+
+/* lock screen */
+.lock{background:radial-gradient(120% 80% at 50% 0%,#5B6B86 0%,#27314A 45%,#0E1220 100%);color:#fff}
+.lock .snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-20px,720px)}}
+.lock .date{text-align:center;margin-top:20px;font-size:17px;font-weight:600;opacity:.9}
+.lock .clock{text-align:center;font-size:86px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-top:2px;font-family:var(--ios)}
+.notifs{margin-top:auto;margin-bottom:110px;padding:0 10px;display:grid;gap:8px}
+.notif{all:unset;cursor:pointer;display:grid;grid-template-columns:36px 1fr;gap:10px;background:rgba(245,245,247,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#111;border-radius:20px;padding:11px 12px;font-family:var(--ios);font-size:13.5px;line-height:1.3;animation:drop .5s cubic-bezier(.2,1.2,.4,1) both}
+.notif:nth-child(2){animation-delay:.9s}
+@keyframes drop{from{opacity:0;transform:translateY(-20px) scale(.96)}to{opacity:1;transform:none}}
+.notif .ic{width:36px;height:36px;border-radius:9px;background:var(--red);position:relative}
+.notif .ic::after{content:"";position:absolute;inset:12px 8px;border-radius:2px;background:#fff}
+.notif .h{display:flex;justify-content:space-between;font-weight:600}
+.notif .h span{font-weight:400;color:#6B6B70;font-size:12px}
+.lock .torch{position:absolute;bottom:40px;left:42px;right:42px;display:flex;justify-content:space-between}
+.lock .torch i{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+
+/* recap */
+.recap{background:#111;color:#fff;font-family:var(--display)}
+.recap .top{padding:8px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.recap h3{margin:0 18px 12px;font-size:30px;letter-spacing:-.02em;line-height:1}
+.recap h3 span{color:var(--pink)}
+.mosaic{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:118px 92px;gap:6px;margin:0 18px}
+.mosaic div{border-radius:12px;position:relative;overflow:hidden}
+.mosaic div:first-child{grid-row:1/3}
+.mosaic div span{position:absolute;left:8px;bottom:7px;font:700 9px var(--mono);letter-spacing:.08em;background:rgba(0,0,0,.45);padding:2px 5px;border-radius:3px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 18px 0}
+.stats3 div{background:#1F1F21;border-radius:10px;padding:10px 8px;text-align:center}
+.stats3 b{display:block;font-size:22px;letter-spacing:-.02em}
+.stats3 span{font:700 8.5px var(--mono);letter-spacing:.08em;color:#A3A3A8}
+.settled{margin:10px 18px 0;display:flex;align-items:center;gap:8px;font-size:13px;color:#CFCFD4;font-family:var(--ios)}
+.settled .check{background:#1E9E4A}
+.recap .cta{margin-bottom:30px}
+.shareback{margin:0 18px 8px;font:700 10px var(--mono);letter-spacing:.08em;color:#A3A3A8;text-align:center}
+
+.credits{text-align:center;padding:8px 16px 28px;color:var(--muted);font-size:13px;line-height:1.6}
+.credits b{color:var(--ink)}
+.credits .names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:6px}
+.credits .names span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--panel,var(--paper));padding:4px 8px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+<div class="stagewrap">
+  <aside class="rail" aria-label="Demo steps">
+    <div class="brand"><i></i>OFF CAMPUS <span class="mono" style="color:var(--muted);margin-left:auto">Prototype</span></div>
+    <div id="steps"></div>
+    <div class="controls">
+      <button class="ctl" id="prev" type="button">Back</button>
+      <button class="ctl primary" id="next" type="button">Next</button>
+      <button class="ctl" id="auto" type="button" aria-pressed="false">Autoplay</button>
+    </div>
+    <p class="hint">Tap inside the phone, or use the arrow keys.</p>
+  </aside>
+
+  <div class="phone" aria-label="Off Campus prototype on an iPhone">
+    <span class="side s1"></span><span class="side s2"></span><span class="side s3"></span><span class="side s4"></span>
+    <div class="screen" id="screen">
+      <div class="island" id="island"></div>
+      <div class="status" id="status"><span id="stime">9:41</span><span class="icons" aria-hidden="true">
+        <svg width="18" height="11" viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .5 10.2 10.2 0 0 0 .8 3.4L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9c-1.8 0-3.5.7-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4zM8 9l2.4-2.4a3.4 3.4 0 0 0-4.8 0z"/></svg>
+        <svg width="27" height="12" viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M25 4v4a2 2 0 0 0 0-4z" opacity=".4"/></svg>
+      </span></div>
+
+      <!-- 0: CHAT -->
+      <div class="view" data-v="0">
+        <div class="ihead">
+          <span class="back"><svg width="11" height="18" viewBox="0 0 11 18"><path d="M9 1 2 9l7 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>12</span>
+          <div class="mid"><div class="avs"><i style="background:#CC0033">M</i><i style="background:#3A3A3C">D</i><i style="background:#FF6B87">A</i></div><div class="name">ski crew <span>&rsaquo;</span></div></div>
+          <span class="vid"><svg width="24" height="15" viewBox="0 0 24 15"><rect width="16" height="15" rx="4" fill="currentColor"/><path d="M17 5.5 23 2v11l-6-3.5z" fill="currentColor"/></svg></span>
+        </div>
+        <div class="thread" id="t0"></div>
+        <div class="compose"><span class="plus">+</span><span class="field">iMessage<svg width="12" height="16" viewBox="0 0 12 16"><rect x="3" width="6" height="10" rx="3" fill="currentColor"/><path d="M1 7a5 5 0 0 0 10 0M6 12v3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span></div>
+        <div class="apps"><span class="app"></span><span class="app"></span><button class="app oc" type="button" data-go="1" aria-label="Open Off Campus"></button><span class="app"></span><span class="app"></span></div>
+      </div>
+
+      <!-- 1: AI READS CHAT -->
+      <div class="view" data-v="1">
+        <div class="ihead" style="opacity:.5"><span></span><div class="mid"><div class="name">ski crew</div></div><span></span></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="shead"><span class="logo"><i></i>Off Campus</span><span class="x">&times;</span></div>
+          <div class="sbody">
+            <span class="aichip"><i></i>Read 47 messages</span>
+            <h3>Here's what your crew wants.</h3>
+            <div class="found">
+              <div><span class="k">Trip</span><span>Ski trip, Colorado <span class="q">"ok but colorado??"</span></span><span class="check">&#10003;</span></div>
+              <div><span class="k">When</span><span>Winter break <span class="q">"over break"</span></span><span class="check">&#10003;</span></div>
+              <div><span class="k">Who</span><span>5 people in this chat</span><span class="check">&#10003;</span></div>
+            </div>
+            <span class="lbl">Pick dates</span>
+            <div class="chips" id="dates">
+              <button class="chip sel" type="button"><span>Tue Jan 12 to Fri Jan 15<small>Midweek on winter break. Cheaper flights, short lift lines.</small></span><span class="tag">BEST</span></button>
+              <button class="chip" type="button"><span>Fri Jan 15 to Mon Jan 18<small>MLK weekend. About $140 more each.</small></span></button>
+            </div>
+          </div>
+          <button class="cta" type="button" data-go="2">Send to the crew</button>
+        </div>
+      </div>
+
+      <!-- 2: CHAT WITH CARD -->
+      <div class="view" data-v="2">
+        <div class="ihead">
+          <span class="back"><svg width="11" height="18" viewBox="0 0 11 18"><path d="M9 1 2 9l7 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>12</span>
+          <div class="mid"><div class="avs"><i style="background:#CC0033">M</i><i style="background:#3A3A3C">D</i><i style="background:#FF6B87">A</i></div><div class="name">ski crew <span>&rsaquo;</span></div></div>
+          <span class="vid"><svg width="24" height="15" viewBox="0 0 24 15"><rect width="16" height="15" rx="4" fill="currentColor"/><path d="M17 5.5 23 2v11l-6-3.5z" fill="currentColor"/></svg></span>
+        </div>
+        <div class="thread" id="t2"></div>
+        <div class="compose" style="padding-bottom:30px"><span class="plus">+</span><span class="field">iMessage<svg width="12" height="16" viewBox="0 0 12 16"><rect x="3" width="6" height="10" rx="3" fill="currentColor"/><path d="M1 7a5 5 0 0 0 10 0M6 12v3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span></div>
+      </div>
+
+      <!-- 3: PRIVATE BUDGET -->
+      <div class="view" data-v="3">
+        <div class="ihead" style="opacity:.5"><span></span><div class="mid"><div class="name">ski crew</div></div><span></span></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="shead"><span class="logo"><i></i>Your budget</span><span class="x">&times;</span></div>
+          <div class="sbody">
+            <div class="lockcard"><svg width="16" height="18" viewBox="0 0 16 18"><rect x="1" y="8" width="14" height="10" rx="2.5" fill="#CC0033"/><path d="M4 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#CC0033" stroke-width="2"/></svg><span><b style="color:#111">Only you see this.</b> Your crew only sees trips that fit everyone. Nobody gets priced out.</span></div>
+            <div class="amt" id="amt">$700<small>max for the whole trip, flights included</small></div>
+            <div>
+              <input type="range" id="budget" min="300" max="1200" step="10" value="700" aria-label="Your max budget">
+              <div class="ticks"><span>$300</span><span>$750</span><span>$1,200</span></div>
+            </div>
+            <div class="crew"><span>Crew budgets in</span><span class="avs"><i class="ok" style="background:#CC0033">M</i><i class="ok" style="background:#3A3A3C">D</i><i class="ok" style="background:#FF6B87">A</i><i style="background:#8A8A8E">J</i></span></div>
+          </div>
+          <button class="cta" type="button" data-go="4">Lock my budget</button>
+        </div>
+      </div>
+
+      <!-- 4: VOTE -->
+      <div class="view" data-v="4">
+        <div class="ihead" style="opacity:.5"><span></span><div class="mid"><div class="name">ski crew</div></div><span></span></div>
+        <div class="dim"></div>
+        <div class="sheet" id="votesheet">
+          <div class="grab"></div>
+          <div class="shead"><span class="logo"><i></i>Vote</span><span class="x">&times;</span></div>
+          <div class="sbody">
+            <span class="aichip"><i></i>Fits all 5 budgets</span>
+            <h3>3 trips. Tap your pick.</h3>
+            <div class="opts" id="opts">
+              <button class="lodge" type="button" data-i="0">
+                <span class="thumb" style="background:linear-gradient(180deg,#9DB7D6,#E8EEF6)"><svg viewBox="0 0 78 78" preserveAspectRatio="none"><path d="M0 60 22 26 34 40 50 16 78 52V78H0Z" fill="#fff"/><path d="M0 66 20 46 36 58 54 40 78 62V78H0Z" fill="#5E7493"/><rect x="40" y="58" width="16" height="12" fill="#CC0033"/><path d="M38 59 48 50 58 59Z" fill="#7A1630"/></svg></span>
+                <span><span class="sp">SPONSORED</span><h5>Ridgeline Lodge</h5><span class="meta">3 nights / shuttle to lifts / hot tub</span><div class="price">$192 <small>each</small></div><span class="perk">FREE RENTALS FOR STUDENTS</span></span>
+                <span class="vbar"><span><i></i></span><b>0</b></span>
+              </button>
+              <button class="lodge" type="button" data-i="1">
+                <span class="thumb" style="background:linear-gradient(180deg,#C9B8D9,#F1ECF6)"><svg viewBox="0 0 78 78" preserveAspectRatio="none"><path d="M0 56 30 20 46 36 60 24 78 44V78H0Z" fill="#fff"/><path d="M0 64 26 50 44 62 78 50V78H0Z" fill="#4E5A4A"/><path d="M12 60l6-14 6 14z M22 62l5-12 5 12z" fill="#2F3A2E"/></svg></span>
+                <span><h5>Birch Hollow Condo</h5><span class="meta">3 nights / condo / 10 min bus</span><div class="price">$168 <small>each</small></div></span>
+                <span class="vbar"><span><i></i></span><b>0</b></span>
+              </button>
+              <button class="lodge" type="button" data-i="2">
+                <span class="thumb" style="background:linear-gradient(180deg,#F4C9A8,#FCEDE2)"><svg viewBox="0 0 78 78" preserveAspectRatio="none"><path d="M0 62 18 34 36 52 56 22 78 48V78H0Z" fill="#fff"/><path d="M0 68 30 56 50 66 78 58V78H0Z" fill="#6B5A52"/><rect x="18" y="54" width="22" height="14" fill="#3A3A3C"/></svg></span>
+                <span><h5>Summit Inn</h5><span class="meta">3 nights / ski-in / breakfast</span><div class="price">$236 <small>each</small></div></span>
+                <span class="vbar"><span><i></i></span><b>0</b></span>
+              </button>
+            </div>
+          </div>
+          <button class="cta" type="button" data-go="5" id="votecta" style="visibility:hidden">Ridgeline wins. Pay my share</button>
+        </div>
+      </div>
+
+      <!-- 5: PAY -->
+      <div class="view" data-v="5">
+        <div class="ihead" style="opacity:.5"><span></span><div class="mid"><div class="name">ski crew</div></div><span></span></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="shead"><span class="logo"><i></i>Your share</span><span class="x">&times;</span></div>
+          <div class="sbody">
+            <h3 style="font-size:21px">Breckenridge, Jan 12 to 15</h3>
+            <div class="receipt">
+              <div><span>Flight EWR to DEN, round trip<small>Tue 7:05 AM out, Fri 2:40 PM back</small></span><span>$238</span></div>
+              <div><span>Ridgeline Lodge, 3 nights<small>$960 split 5 ways</small></span><span>$192</span></div>
+              <div><span>Lift tickets, 2 days<small>Booked ahead, student rate</small></span><span>$178</span></div>
+              <div><span>Airport shuttle<small>Split 5 ways</small></span><span>$28</span></div>
+              <div><span>Ski rentals<small>Partner perk from Ridgeline</small></span><span class="free">Free</span></div>
+              <div><span>Off Campus fee</span><span class="free">$0</span></div>
+              <div class="tot"><span>You pay</span><span>$636</span></div>
+            </div>
+            <div class="status-list" id="paylist">
+              <div><span class="av" style="background:#111">J</span>You<em>Not yet</em></div>
+              <div><span class="av" style="background:#CC0033">M</span>Maya<em class="ok">Paid</em></div>
+              <div><span class="av" style="background:#3A3A3C">D</span>Dev<em>Reminded privately</em></div>
+            </div>
+          </div>
+          <button class="paybtn" type="button" id="paybtn"><svg width="16" height="19" viewBox="0 0 16 19" fill="#fff"><path d="M13.3 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C3.4 4.6 1.9 5.6 1 7.1c-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.5.9-1.4 1.3-2.8 1.3-2.8 0 0-2.8-1.1-2.8-4.4zM10.9 3c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" transform="translate(0 -1) scale(.9)"/></svg>Pay $636</button>
+        </div>
+      </div>
+
+      <!-- 6: TRIP HOME -->
+      <div class="view app" data-v="6">
+        <div class="apphead"><span class="logo"><i></i>Off Campus</span><button class="bell" type="button" data-go="7" aria-label="2 new alerts"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 1a5 5 0 0 0-5 5v4l-2 3h14l-2-3V6a5 5 0 0 0-5-5zM6 15a2 2 0 0 0 4 0" fill="none" stroke="#111" stroke-width="1.7" stroke-linejoin="round"/></svg><b>2</b></button></div>
+        <div class="pass">
+          <div class="edge"></div>
+          <div class="row1"><div class="city"><small>FROM</small>EWR</div><div class="route"></div><div class="city" style="text-align:right"><small>TO</small>DEN</div></div>
+          <div class="grid4"><div><span>DATES</span><b>Jan 12-15</b></div><div><span>CREW</span><b>5</b></div><div><span>STAY</span><b>Ridgeline</b></div><div><span>STATUS</span><b style="color:#CC0033">Booked</b></div></div>
+          <div class="tear"><div class="barc"></div><span class="mono">OC 002</span></div>
+        </div>
+        <div class="upnext">
+          <span class="lbl">Coming up</span>
+          <div class="item"><span class="t">TUE<br>4:45</span><span><b>Rideshare to Newark</b><small>From College Ave. Split 5 ways.</small></span></div>
+          <div class="item"><span class="t">TUE<br>7:05</span><span><b>Fly EWR to DEN</b><small>Boarding passes are in your Wallet.</small></span></div>
+          <div class="item"><span class="t">TUE<br>11:30</span><span><b>Shuttle to Breckenridge</b><small>Check in at Ridgeline at 3. Rentals at the desk.</small></span></div>
+        </div>
+        <div class="tabbar"><div class="on"><i></i>Trip</div><div><i></i>Chat</div><div><i></i>Wallet</div><div><i></i>You</div></div>
+      </div>
+
+      <!-- 7: LOCK SCREEN ALERTS -->
+      <div class="view lock" data-v="7">
+        <div class="snow" id="snow" aria-hidden="true"></div>
+        <div class="date">Monday, January 11</div>
+        <div class="clock">9:12</div>
+        <div class="notifs">
+          <button class="notif" type="button" data-go="8"><span class="ic"></span><span><span class="h">Off Campus<span>now</span></span>Snow at Denver tonight. Your 7:05 AM flight is still on time. Leave campus by 4:45 to clear security.</span></button>
+          <button class="notif" type="button" data-go="8"><span class="ic"></span><span><span class="h">Off Campus<span>now</span></span>Dev's running 10 min late. Rideshare moved to 4:55, still on track. Everyone's been told, no group text needed.</span></button>
+        </div>
+        <div class="torch"><i></i><i></i></div>
+      </div>
+
+      <!-- 8: RECAP -->
+      <div class="view recap" data-v="8">
+        <div class="top"><span class="mono" style="color:#FF6B87">Trip recap / OC 002</span><span class="mono" style="color:#A3A3A8">Jan 15</span></div>
+        <h3>Breckenridge, <span>landed.</span></h3>
+        <div class="mosaic">
+          <div style="background:linear-gradient(160deg,#B9CCE4,#5E7493 70%,#2B3A55)"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 70 30 30 45 48 65 20 100 62V100H0Z" fill="#fff" opacity=".9"/><circle cx="58" cy="76" r="5" fill="#CC0033"/><path d="M54 82h8l-2 10h-4z" fill="#111"/></svg><span>First run</span></div>
+          <div style="background:linear-gradient(160deg,#F9D3B4,#C46A4C)"><span>Hot tub</span></div>
+          <div style="background:linear-gradient(160deg,#2B2B3A,#6B4B6E)"><span>Cabin night</span></div>
+        </div>
+        <div class="stats3"><div><b>4</b><span>Days</span></div><div><b>5</b><span>Friends</span></div><div><b>0</b><span>Awkward Venmos</span></div></div>
+        <div class="settled"><span class="check">&#10003;</span>Everything's settled. Dev's extra pizza was split by item.</div>
+        <button class="cta" type="button" data-go="0" style="margin-top:auto">Same crew, spring break?</button>
+        <div class="shareback">Each person approves what's shared</div>
+      </div>
+
+      <div class="homebar" id="homebar"></div>
+    </div>
+  </div>
+
+  <div class="cap" id="cap" aria-live="polite"></div>
+</div>
+<footer class="credits">
+  <div>Designed and built by <b>RU Travel</b> for AI in Marketing, Rutgers MSMAI. A concept, not a live service. Prices are samples.</div>
+  <div class="names"><span>Cindy Ha</span><span>Emily Jung</span><span>June Chen</span><span>Lindsy Han</span><span>Zie Enaje</span></div>
+</footer>
+
+
+<script>
+(function(){
+  var STEPS = [
+    {t:'Start in the chat', h:'It starts where the plan dies.', p:'The crew is already in iMessage. Off Campus is one tap away in the apps row, so nobody downloads anything.', ai:'Lives inside iMessage as an app extension.'},
+    {t:'AI reads the chat', h:'AI turns 47 texts into a plan.', p:'It pulls out the trip, the timing and who\'s coming, then suggests midweek dates on winter break, when flights are cheaper and lift lines are short.', ai:'Summarizes the chat. You confirm every detail.'},
+    {t:'Send to the crew', h:'One card. Everyone\'s in.', p:'The plan drops into the thread as a card. Friends tap it to add their budget and vote without leaving the chat.', ai:'Tracks who has answered, so the organizer doesn\'t have to.'},
+    {t:'Private budgets', h:'Your budget stays yours.', p:'Each person sets a max privately. The group only ever sees trips that fit everyone, so nobody gets priced out or has to say it out loud.', ai:'Matches options to five private budgets at once.'},
+    {t:'Vote', h:'Three trips that fit. Tap one.', p:'Partners pay a commission on bookings plus a fee to be featured on slow dates. Featured trips are always labeled Sponsored. This one throws in free rentals.', ai:'Ranks trips by fit. Sponsored spots are clearly marked.'},
+    {t:'Pay your share', h:'Nobody fronts the cash.', p:'Everyone pays only their own share. The app sends the reminders privately, so no one has to chase a friend for money. Students pay $0 in fees.', ai:'Splits by item and sends private reminders.'},
+    {t:'Booked', h:'Booked. Just show up.', p:'The whole trip lives on one boarding pass: the rideshare, the flight, the shuttle, tickets in your Wallet.', ai:'Builds the itinerary from the booking.'},
+    {t:'Help before you ask', h:'It flags problems first.', p:'Snow in Denver. Someone\'s running late. Off Campus tells the crew before anyone has to send a group text.', ai:'Watches flights, weather and the crew\'s ETAs. People handle refunds and safety.'},
+    {t:'The recap', h:'The recap brings them back.', p:'Photos, stats and everything settled. One tap starts the next trip with the same crew.', ai:'Builds the recap. Each person approves what\'s shared.'}
+  ];
+  var cur = -1, views = document.querySelectorAll('.view'), cap = document.getElementById('cap'), stepsEl = document.getElementById('steps');
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)) }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = [] }
+
+  STEPS.forEach(function(s,i){
+    var b = document.createElement('button'); b.type='button';
+    b.innerHTML = '<b>'+String(i+1).padStart(2,'0')+'</b><span>'+s.t+'</span>';
+    b.addEventListener('click',function(){ go(i) }); stepsEl.appendChild(b);
+  });
+
+  var M = {name:'Maya',c:'#CC0033',l:'M'}, D = {name:'Dev',c:'#3A3A3C',l:'D'}, A = {name:'Ana',c:'#FF6B87',l:'A'}, J = {name:'Jordan',c:'#8A8A8E',l:'J'};
+  function them(el, p, text, showName){
+    if(showName){ var w=document.createElement('div'); w.className='who pop'; w.textContent=p.name; el.appendChild(w) }
+    var r=document.createElement('div'); r.className='them pop';
+    r.innerHTML='<span class="av" style="background:'+p.c+'">'+p.l+'</span><div class="b tail"></div>'; r.querySelector('.b').textContent=text; el.appendChild(r); return r;
+  }
+  function me(el, text){ var b=document.createElement('div'); b.className='b me tail pop'; b.textContent=text; el.appendChild(b); return b }
+  function typing(el, p){ var r=document.createElement('div'); r.className='them pop'; r.innerHTML='<span class="av" style="background:'+p.c+'">'+p.l+'</span><div class="b tail typing"><i></i><i></i><i></i></div>'; el.appendChild(r); return r }
+  function chat(el, script){
+    var t = 0;
+    script.forEach(function(s){
+      t += s.wait || 700;
+      if(s.typing){ (function(s,t){ var tr; later(function(){ tr = typing(el, s.p) }, t - 600); later(function(){ if(tr) tr.remove(); them(el, s.p, s.text, s.name) }, t) })(s,t) }
+      else later(function(){ s.fn ? s.fn() : (s.me ? me(el, s.text) : them(el, s.p, s.text, s.name)) }, t);
+    });
+    return t;
+  }
+
+  var ENTER = {
+    0:function(){
+      var el=document.getElementById('t0'); el.innerHTML='<div class="ts"><b>iMessage</b><br>Today 9:38 PM</div>';
+      chat(el,[
+        {p:M,text:'we NEED a ski trip over break',name:1,wait:300,typing:1},
+        {p:D,text:'ok but colorado??',name:1,typing:1,wait:1300},
+        {p:A,text:'yes but who\'s planning it lol',name:1,wait:1100},
+        {me:1,text:'on it. adding Off Campus',wait:1100}
+      ]);
+    },
+    2:function(){
+      var el=document.getElementById('t2'); el.innerHTML='<div class="ts">Today 9:41 PM</div>';
+      var card;
+      chat(el,[
+        {fn:function(){
+          card=document.createElement('button'); card.type='button'; card.className='occard pop';
+          card.innerHTML='<div class="top"><span>OFF CAMPUS</span><span>SKI TRIP</span></div><div class="bd"><h4>Breckenridge, Jan 12 to 15</h4><div class="sub">Set your budget privately, then vote</div><div class="dots5"><i class="on"></i><i></i><i></i><i></i><i></i></div></div><div class="capt"><b>1 of 5 in</b><span>Tap to add your budget</span></div>';
+          card.addEventListener('click',function(){ go(3) }); el.appendChild(card);
+          var d=document.createElement('div'); d.className='delivered pop'; d.textContent='Delivered'; el.appendChild(d);
+        },wait:300},
+        {p:M,text:'omg it found the cheap days',name:1,typing:1,wait:1400},
+        {fn:function(){ fill(card,3) },wait:600},
+        {p:D,text:'wait my budget stays private?? ok in',name:1,typing:1,wait:1300},
+        {fn:function(){ fill(card,4) },wait:500}
+      ]);
+      function fill(c,n){ c.querySelectorAll('.dots5 i').forEach(function(d,i){ d.classList.toggle('on', i<n) }); c.querySelector('.capt b').textContent = n+' of 5 in'; }
+    },
+    4:function(){
+      var sheet=document.getElementById('votesheet'), opts=sheet.querySelectorAll('.lodge'), cta=document.getElementById('votecta');
+      sheet.classList.remove('voting'); cta.style.visibility='hidden';
+      opts.forEach(function(o){ o.classList.remove('voted'); o.querySelector('.vbar i').style.width='0'; o.querySelector('.vbar b').textContent='0' });
+      // AI thinking overlay first
+      var th=document.createElement('div'); th.className='thinking'; th.innerHTML='<div class="orb"></div><p>Finding trips that fit all 5 budgets</p><span class="mono">Checking flights from EWR and 180 stays</span>';
+      sheet.parentNode.appendChild(th); later(function(){ th.remove() }, 1800);
+    },
+    5:function(){
+      var list=document.getElementById('paylist').children;
+      list[0].querySelector('em').textContent='Not yet'; list[0].querySelector('em').className='';
+      list[2].querySelector('em').textContent='Reminded privately'; list[2].querySelector('em').className='';
+    },
+    6:function(){ },
+    7:function(){
+      var s=document.getElementById('snow'); if(s.children.length) return;
+      for(var i=0;i<40;i++){ var f=document.createElement('i'); f.style.left=Math.random()*110+'%'; f.style.animationDuration=(4+Math.random()*5)+'s'; f.style.animationDelay=(-Math.random()*8)+'s'; var z=2+Math.random()*3; f.style.width=f.style.height=z+'px'; s.appendChild(f) }
+    }
+  };
+  // vote interaction
+  document.querySelectorAll('#opts .lodge').forEach(function(o){
+    o.addEventListener('click',function(){
+      var sheet=document.getElementById('votesheet'); if(sheet.classList.contains('voting')) return;
+      o.classList.add('voted'); sheet.classList.add('voting');
+      var counts=[[1,0,0],[2,0,0],[2,1,0],[3,1,0],[4,1,0]];
+      if(o.getAttribute('data-i')!=='0') counts=[[0,1,0],[1,1,0],[2,1,0],[3,1,0],[4,1,0]];
+      counts.forEach(function(c,k){ later(function(){
+        document.querySelectorAll('#opts .lodge').forEach(function(x,i){ x.querySelector('.vbar i').style.width=(c[i]/5*100)+'%'; x.querySelector('.vbar b').textContent=c[i] });
+        if(k===counts.length-1){ document.querySelectorAll('#opts .lodge')[0].classList.add('voted'); document.getElementById('votecta').style.visibility='visible' }
+      }, 250 + k*480) });
+    });
+  });
+  // pay interaction
+  document.getElementById('paybtn').addEventListener('click',function(){
+    var scr=document.getElementById('screen'); var f=document.createElement('div'); f.className='faceid';
+    f.innerHTML='<div class="box"><svg viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M4 18V10a6 6 0 0 1 6-6h8M46 4h8a6 6 0 0 1 6 6v8M60 46v8a6 6 0 0 1-6 6h-8M18 60h-8a6 6 0 0 1-6-6v-8"/><path class="scan" d="M22 24v5M42 24v5M32 24v12h-3M24 44c5 4 11 4 16 0" stroke="#1E9E4A"/></svg></div>';
+    scr.appendChild(f);
+    later(function(){ f.remove(); var l=document.getElementById('paylist').children; l[0].querySelector('em').textContent='Paid'; l[0].querySelector('em').className='ok' }, 1300);
+    later(function(){ var l=document.getElementById('paylist').children; l[2].querySelector('em').textContent='Paid'; l[2].querySelector('em').className='ok' }, 2300);
+    later(function(){ var s=document.createElement('div'); s.className='booked-stamp'; s.textContent='BOOKED'; scr.appendChild(s); later(function(){ s.remove(); go(6) }, 1500) }, 3000);
+  });
+  // date chips
+  document.querySelectorAll('#dates .chip').forEach(function(c){ c.addEventListener('click',function(){ document.querySelectorAll('#dates .chip').forEach(function(x){ x.classList.remove('sel') }); c.classList.add('sel') }) });
+  // budget slider
+  var rng=document.getElementById('budget'), amt=document.getElementById('amt');
+  function upd(){ var p=(rng.value-rng.min)/(rng.max-rng.min)*100; rng.style.setProperty('--p',p+'%'); amt.firstChild.nodeValue='$'+rng.value }
+  rng.addEventListener('input',upd); upd();
+  // generic data-go
+  document.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ go(+b.getAttribute('data-go')) }) });
+
+  function go(i){
+    if(i<0 || i>=STEPS.length) return;
+    clearTimers(); document.querySelectorAll('.faceid,.booked-stamp,.thinking').forEach(function(n){ n.remove() });
+    cur = i;
+    views.forEach(function(v){ v.classList.toggle('on', +v.getAttribute('data-v')===i) });
+    var dark = (i===7 || i===8);
+    document.getElementById('status').classList.toggle('light', dark);
+    document.getElementById('homebar').classList.toggle('light', dark);
+    document.getElementById('stime').textContent = i===7 ? '9:12' : '9:41';
+    var isl=document.getElementById('island'); 
+    stepsEl.querySelectorAll('button').forEach(function(b,k){ b.classList.toggle('on', k===i); b.setAttribute('aria-current', k===i ? 'step' : 'false') });
+    var s=STEPS[i];
+    cap.innerHTML='<div class="swap"><span class="gate mono">Step '+String(i+1).padStart(2,'0')+' / '+String(STEPS.length).padStart(2,'0')+'</span><h2></h2><p></p><div class="ai"><b>AI</b><span></span></div></div>';
+    cap.querySelector('h2').textContent=s.h; cap.querySelector('p').textContent=s.p; cap.querySelector('.ai span').textContent=s.ai;
+    if(ENTER[i]) ENTER[i]();
+    if(i===6) later(function(){ isl.classList.remove('wide') }, 1600);
+  }
+  document.getElementById('next').addEventListener('click',function(){ go(Math.min(cur+1, STEPS.length-1)) });
+  document.getElementById('prev').addEventListener('click',function(){ go(Math.max(cur-1, 0)) });
+  document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT') return;
+    if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); document.getElementById('next').click() }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); document.getElementById('prev').click() }
+  });
+
+  // autoplay: walks the whole story, tapping the right things
+  var autoBtn=document.getElementById('auto'), autoOn=false, autoT=[];
+  function A_(fn,ms){ autoT.push(setTimeout(fn,ms)) }
+  function stopAuto(){ autoT.forEach(clearTimeout); autoT=[]; autoOn=false; autoBtn.setAttribute('aria-pressed','false'); autoBtn.textContent='Autoplay' }
+  function runAuto(){
+    var t=0; go(0);
+    t+=5600; A_(function(){ go(1) },t);
+    t+=4600; A_(function(){ go(2) },t);
+    t+=6600; A_(function(){ go(3) },t);
+    t+=1400; A_(function(){ var v=250; var iv=setInterval(function(){ v-=10; rng.value=v; upd(); if(v<=200) clearInterval(iv) },70) },t);
+    t+=2800; A_(function(){ go(4) },t);
+    t+=3200; A_(function(){ document.querySelectorAll('#opts .lodge')[0].click() },t);
+    t+=3800; A_(function(){ go(5) },t);
+    t+=2600; A_(function(){ document.getElementById('paybtn').click() },t);
+    t+=6600; A_(function(){ go(7) },t);
+    t+=5200; A_(function(){ go(8) },t);
+    t+=5200; A_(stopAuto,t);
+  }
+  autoBtn.addEventListener('click',function(){ if(autoOn){ stopAuto(); return } autoOn=true; autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='Stop'; runAuto() });
+  window.OC = {go:go, auto:function(){ autoBtn.click() }};
+  go(0);
+})();
+</script>
+
+</body>
+</html>
