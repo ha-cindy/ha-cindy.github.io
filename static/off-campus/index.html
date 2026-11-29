@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Off Campus Demo Kit</title>
+<meta name="description" content="Off Campus by RU Travel: the interactive landing page, app prototype, assistant and demo videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: a gate board. One boarding pass per demo, videos below, credits at the end. */
+:root{
+  --bg:#EFEFEF; --paper:#FFFFFF; --ink:#111111; --muted:#5E5E62; --line:#D6D6D8; --red:#CC0033; --pink:#FF6B87;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 18px 40px -20px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: dark){:root{--bg:#141415;--paper:#1F1F21;--ink:#F2F2F2;--muted:#A3A3A8;--line:#333336;--shadow:0 18px 40px -20px rgba(0,0,0,.8);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{padding-block:56px 28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.logo i{width:26px;height:16px;background:var(--red);border-radius:3px;position:relative;display:inline-block}
+.logo i::after{content:"";position:absolute;right:7px;top:0;bottom:0;border-left:2px dotted #fff}
+h1{font-size:clamp(40px,7vw,80px);line-height:.95;letter-spacing:-.03em;margin:26px 0 14px;text-transform:uppercase}
+h1 span{color:var(--red)}
+.lede{font-size:19px;max-width:58ch;color:var(--muted);margin:0}
+h2{font-size:28px;letter-spacing:-.02em;margin:0 0 18px}
+section{padding-block:28px}
+.passes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pass{position:relative;display:flex;flex-direction:column;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);text-decoration:none;transition:transform .2s ease}
+.pass:hover{transform:translateY(-4px)}
+.pass .top{display:flex;justify-content:space-between;background:#111;color:#fff;padding:10px 16px}
+.pass .top b{color:var(--pink)}
+.pass .edge{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--red)}
+.pass .in{padding:18px 18px 18px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pass h3{font-size:24px;margin:0;letter-spacing:-.01em}
+.pass p{margin:0;color:var(--muted);font-size:15px}
+.pass .go{margin-top:auto;padding-top:12px;border-top:2px dashed var(--line);color:var(--red);font-weight:700}
+.vids{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+figure{margin:0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+figcaption{padding:12px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+figcaption b{font-size:16px}
+figcaption span{color:var(--muted)}
+footer{padding-block:28px 56px;color:var(--muted);font-size:14px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.names span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);padding:5px 9px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+@media (max-width:860px){.passes{grid-template-columns:1fr}.vids{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.pass{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="logo"><i></i>OFF CAMPUS</span>
+  <h1>Demo <span>kit.</span></h1>
+  <p class="lede">The travel buddy that plans group trips inside the group chat. Everything here runs in any browser, no login needed. Built by RU Travel for AI in Marketing at Rutgers.</p>
+</header>
+
+<section class="wrap" aria-labelledby="try">
+  <h2 id="try">Try it</h2>
+  <div class="passes">
+    <a class="pass" href="site/"><span class="edge"></span><span class="top mono"><span>Gate 01</span><b>Website</b></span>
+      <span class="in"><h3>Landing page</h3><p>Students and Partners tabs, a split-flap departures board, and a PA button with boarding announcements.</p><span class="go mono">Open the site &rarr;</span></span></a>
+    <a class="pass" href="app/"><span class="edge"></span><span class="top mono"><span>Gate 02</span><b>Prototype</b></span>
+      <span class="in"><h3>App prototype</h3><p>A Colorado ski trip planned inside iMessage, from the group chat to booked. Tap through, or press Autoplay.</p><span class="go mono">Open the app &rarr;</span></span></a>
+    <a class="pass" href="assistant/"><span class="edge"></span><span class="top mono"><span>Gate 03</span><b>Service</b></span>
+      <span class="in"><h3>Assistant</h3><p>Emily Jung's customer service assistant: Ask, Help and Report, with safety and money handed to a person.</p><span class="go mono">Open the assistant &rarr;</span></span></a>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="watch">
+  <h2 id="watch">Watch it</h2>
+  <div class="vids">
+    <figure><video controls preload="metadata" src="videos/app-demo.mp4#t=1.5"></video><figcaption><b>App demo</b><span class="mono">58 sec / sound on</span></figcaption></figure>
+    <figure><video controls preload="metadata" src="videos/landing-walkthrough.mp4#t=2"></video><figcaption><b>Landing page walkthrough</b><span class="mono">52 sec</span></figcaption></figure>
+    <figure><video controls preload="metadata" src="videos/assistant-demo.mp4#t=10"></video><figcaption><b>Assistant demo</b><span class="mono">27 sec</span></figcaption></figure>
+    <figure><video controls preload="metadata" src="videos/thank-you.mp4#t=7"></video><figcaption><b>Thank you</b><span class="mono">8 sec / sound on</span></figcaption></figure>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div>Off Campus is a class concept, not a live service. Prices shown are samples.</div>
+  <div class="names"><span>RU Travel</span><span>Cindy Ha</span><span>Emily Jung</span><span>June Chen</span><span>Lindsy Han</span><span>Zie Enaje</span></div>
+</footer>
+</body>
+</html>
