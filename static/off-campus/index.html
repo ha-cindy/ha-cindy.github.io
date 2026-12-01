@@ -28,13 +28,15 @@ a{color:inherit}
 header{padding-block:56px 28px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
 .logo i{width:26px;height:16px;background:var(--red);border-radius:3px;position:relative;display:inline-block}
+.logo .case{display:none}.logo .case img{display:block;height:28px;width:auto}
 .logo i::after{content:"";position:absolute;right:7px;top:0;bottom:0;border-left:2px dotted #fff}
-.hero{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
-.hero .mark img{display:block;height:300px;width:auto}
-.brand{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:720px}
+.hero{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". mark" "t mark" "lede mark" ". mark";column-gap:40px}
+.hero h1{grid-area:t}.hero .lede{grid-area:lede}.hero .mark{grid-area:mark}
+.hero .mark img{display:block;height:280px;width:auto}
+.brand{display:grid;grid-template-columns:minmax(0,300px);gap:18px}
 .stamp{background:var(--paper);border-radius:14px;box-shadow:var(--shadow);padding:22px 18px 16px;display:flex;flex-direction:column;gap:14px}
-.stamp .art{height:260px;display:grid;place-items:center}
-.stamp .art img{max-width:88%;max-height:240px;width:auto;height:auto}
+.stamp .art{height:170px;display:grid;place-items:center}
+.stamp .art img{max-width:88%;max-height:150px;width:auto;height:auto}
 .stamp b{font-size:18px}
 .stamp .dl{display:flex;gap:8px;flex-wrap:wrap;border-top:2px dashed var(--line);padding-top:12px}
 .stamp .dl a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:5px 9px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
@@ -63,17 +65,18 @@ figcaption span{color:var(--muted)}
 footer{padding-block:28px 56px;color:var(--muted);font-size:14px}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .names span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);padding:5px 9px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
-@media (max-width:860px){.passes{grid-template-columns:1fr}.vids{grid-template-columns:1fr}.brand{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.hero{gap:8px}.hero .mark{order:-1;margin-top:28px}.hero .mark img{height:170px}}
+@media (max-width:860px){.passes{grid-template-columns:1fr}.vids{grid-template-columns:1fr}.hero{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"t" "lede";margin-top:0}.hero .mark{display:none}.logo i{display:none}.logo .case{display:block}}
 @media (prefers-reduced-motion: reduce){.pass{transition:none}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <span class="logo"><i></i>OFF CAMPUS</span>
-  <div class="hero"><div>
+  <span class="logo"><i></i><picture class="case"><source srcset="brand/suitcase-white.png" media="(prefers-color-scheme: dark)"><img src="brand/suitcase-red.png" alt=""></picture>OFF CAMPUS</span>
+  <div class="hero">
   <h1>Demo <span>kit.</span></h1>
+  <div class="mark"><picture><source srcset="brand/logo-white.png" media="(prefers-color-scheme: dark)"><img src="brand/logo-red.png" alt="Off Campus logo: barcode suitcase postage stamp"></picture></div>
   <p class="lede">The travel buddy that plans group trips inside the group chat. Everything here runs in any browser, no login needed. Built by RU Travel for AI in Marketing at Rutgers.</p>
-  </div><div class="mark"><picture><source srcset="brand/logo-white.png" media="(prefers-color-scheme: dark)"><img src="brand/logo-red.png" alt="Off Campus logo: barcode suitcase postage stamp"></picture></div></div>
+  </div>
 </header>
 
 <section class="wrap" aria-labelledby="try">
@@ -99,12 +102,11 @@ footer{padding-block:28px 56px;color:var(--muted);font-size:14px}
 </section>
 
 <section class="wrap" aria-labelledby="brand">
-  <h2 id="brand">Brand</h2>
+  <h2 id="brand">Logo</h2>
   <div class="brand">
-    <div class="stamp"><div class="art"><picture><source srcset="brand/logo-white.png" media="(prefers-color-scheme: dark)"><img src="brand/logo-red.png" alt="Off Campus logo" loading="lazy"></picture></div><b>Logo</b><span style="color:var(--muted);font-size:15px">The barcode suitcase stamp. Picked by team vote.</span>
+    <div class="stamp"><div class="art"><picture><source srcset="brand/logo-white.png" media="(prefers-color-scheme: dark)"><img src="brand/logo-red.png" alt="Off Campus logo" loading="lazy"></picture></div><b>Postage stamp</b><span style="color:var(--muted);font-size:15px">Official passport stamp. No customs line.</span>
       <span class="dl"><a href="brand/logo-red.png" download>Red</a><a href="brand/logo-black.png" download>Black</a><a href="brand/logo-white.png" download>White</a></span></div>
-    <div class="stamp"><div class="art"><picture><source srcset="brand/icon-white.png" media="(prefers-color-scheme: dark)"><img src="brand/icon-red.png" alt="Off Campus icon" loading="lazy"></picture></div><b>Icon</b><span style="color:var(--muted);font-size:15px">Just the suitcase, for small spots like a tab icon or avatar.</span>
-      <span class="dl"><a href="brand/icon-red.png" download>Red</a><a href="brand/icon-black.png" download>Black</a><a href="brand/icon-white.png" download>White</a></span></div>
+
   </div>
 </section>
 
