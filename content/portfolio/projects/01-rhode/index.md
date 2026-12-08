@@ -4,7 +4,8 @@ title: "Is Rhode still special?"
 weight: 1
 featured: false
 summary: "a group survey study on whether Rhode still feels exclusive after Sephora and e.l.f., and whether that shapes what people will pay."
-deliverable: "group research deck + Qualtrics survey + R notebook"
+deliverable: "40-slide group deck + Qualtrics survey + R notebook"
+highlights: [12, 13, 16]
 skills: ["Survey design", "Statistical analysis", "Data cleaning", "Synthetic data"]
 tools: ["Qualtrics", "R", "Google Colab", "Claude"]
 bullets:
