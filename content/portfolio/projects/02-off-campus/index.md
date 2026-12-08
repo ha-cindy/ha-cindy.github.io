@@ -1,6 +1,9 @@
 ---
+course: "AI in Marketing"
+aliases:
+  - /portfolio/ai-in-marketing/01-off-campus/
 title: "Off Campus: just show up"
-weight: 1
+weight: 2
 featured: false
 summary: "a group trip planner that lives in the group chat, built with RU Travel to disrupt student travel."
 deliverable: "group deck + live site, app prototype and demos"
